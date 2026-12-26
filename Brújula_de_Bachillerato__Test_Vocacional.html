@@ -1,0 +1,2620 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>Brújula de Bachillerato — Test Vocacional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Base Carbon + ajustes de paleta solicitada (azul, azul rey, gris y blanco) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Azul rey como primario dominante y azul como acento complementario */
+      --primary: #1a47b8;                 /* Azul rey */
+      --primary-hover: #12338a;           /* Azul rey oscuro */
+      --on-primary: #ffffff;
+      --primary-container: #dbe7ff;       /* Azul claro para selección */
+      --on-primary-container: #0f255e;
+      --secondary: #0f62fe;               /* Azul vivo */
+      --tertiary: #198038;                /* Verde validación */
+      --error: #da1e28;
+      --on-error: #ffffff;
+      --error-container: #fff1f1;
+
+      /* Series de datos en gama azul / azul rey / gris */
+      --data-1: #1a47b8;                  /* Azul rey (HS / líder) */
+      --data-2: #0f62fe;                  /* Azul (FM / secundario) */
+      --data-3: #3b6998;                  /* Azul acero (QB) */
+      --data-4: #4c566a;                  /* Gris pizarra azulado (CO) */
+      --data-context: #8d8d8d;            /* Gris medio */
+
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --royal-bar: 3px solid var(--primary);
+
+      /* 3. Shared foundation tokens */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #8a6100;
+      --warning-container: #fdf6dd;
+      --focus: #1a47b8;
+
+      --display-size: clamp(1.65rem, 1.3rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.05rem, 0.98rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    /* Focus visible */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Top Royal Blue Header */
+    .masthead {
+      border-top: 4px solid var(--primary);
+      border-bottom: var(--rule);
+      padding-top: var(--space-md);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+      padding: 0.18rem 0.65rem;
+      font-size: var(--label-size);
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .tag--gray {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag--positive {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .tag--warning {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+
+    .headline-display {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.15;
+      letter-spacing: 0;
+      color: var(--on-surface);
+    }
+    .headline-display strong {
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .masthead-sub {
+      margin: 0;
+      max-width: 70ch;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+
+    /* Status strip (KPI tiles) */
+    .status-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .tile--indicated {
+      border-bottom: var(--indicator);
+    }
+    .tile-value {
+      font-family: var(--font-label);
+      font-weight: 400;
+      font-size: 1.5rem;
+      line-height: 1.2;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .tile-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-container-high);
+      margin-top: var(--space-xs);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Step navigation tabs */
+    .step-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xs);
+    }
+    .step-tab {
+      background: transparent;
+      color: var(--on-surface-variant);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-size: 0.875rem;
+      font-weight: 400;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      text-align: left;
+    }
+    .step-tab:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .step-tab.is-active {
+      color: var(--primary);
+      font-weight: 600;
+      border-bottom-color: var(--primary);
+      background: var(--surface-container);
+    }
+    .step-count {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: 0.1rem 0.4rem;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .step-tab.is-complete .step-count {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Section headings & notifications */
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .section-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .notice {
+      background: var(--surface-container);
+      border-left: var(--royal-bar);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .notice--error {
+      background: var(--error-container);
+      border-left-color: var(--error);
+    }
+    .notice--positive {
+      background: var(--positive-container);
+      border-left-color: var(--positive);
+    }
+    .notice-title {
+      font-weight: 600;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      margin: 0;
+    }
+    .notice-body {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Panels / Forms */
+    .view-panel {
+      display: none;
+      gap: var(--space-lg);
+    }
+    .view-panel.is-visible {
+      display: grid;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      background: var(--surface-container);
+      padding: var(--space-lg);
+    }
+    .field {
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .field--full {
+      grid-column: 1 / -1;
+    }
+    .field-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .field-hint {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .field-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 var(--space-md);
+      background: var(--background);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .field-input:hover {
+      background: var(--surface-container-high);
+    }
+    .field-input.is-invalid {
+      border-bottom: 2px solid var(--error);
+      background: var(--error-container);
+    }
+    .field-error {
+      font-size: var(--label-size);
+      color: var(--error);
+      min-height: 1em;
+    }
+
+    /* Scale legend */
+    .scale-legend {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+      border-left: var(--royal-bar);
+    }
+    .scale-legend-item {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-xs);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .scale-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      color: var(--primary);
+      font-size: 0.875rem;
+    }
+
+    /* Questionnaire block items */
+    .questions-list {
+      display: grid;
+      gap: 0;
+      border-top: var(--rule);
+    }
+    .q-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: center;
+      padding: var(--space-md);
+      border-bottom: var(--rule);
+      background: var(--background);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .q-row:nth-child(even) {
+      background: var(--surface-container);
+    }
+    .q-row.is-unanswered-highlight {
+      box-shadow: inset 3px 0 0 var(--error);
+      background: var(--error-container);
+    }
+    .q-text-wrap {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: baseline;
+    }
+    .q-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--primary);
+      min-width: 2.4rem;
+    }
+    .q-text {
+      font-size: var(--body-size);
+      color: var(--on-surface);
+    }
+    .likert-group {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(46px, 1fr));
+      gap: var(--space-xs);
+    }
+    .likert-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: var(--space-xs);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .likert-btn:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .likert-btn.is-selected {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .likert-sub {
+      display: none;
+      font-family: var(--font-body);
+      font-size: 0.6875rem;
+      font-weight: 400;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    /* Buttons */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--rule);
+    }
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: 0;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--on-surface-variant);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Missing items chips */
+    .missing-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+    .missing-jump-btn {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .missing-jump-btn:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Results view */
+    .area-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .area-kpi {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      border-bottom: 2px solid var(--outline-variant);
+    }
+    .area-kpi.is-top {
+      border-bottom: var(--indicator);
+    }
+    .area-kpi-name {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .area-kpi-metrics {
+      display: grid;
+      gap: 2px;
+      margin-top: var(--space-xs);
+    }
+    .area-kpi-big {
+      font-family: var(--font-label);
+      font-size: 1.5rem;
+      font-weight: 400;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .area-kpi-cap {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .chart-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .chart-title {
+      margin: 0;
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .chart-wrap {
+      position: relative;
+      background: var(--background);
+      padding: var(--space-sm);
+      min-height: 300px;
+      height: 300px;
+    }
+
+    /* Data tables */
+    .data-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-top: var(--rule);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .data-table th {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: top;
+    }
+    .data-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    .num-col {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .valuation-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+    .valuation-card {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+    .valuation-card h3 {
+      margin: 0;
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .valuation-card p, .valuation-card ul {
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .valuation-card ul {
+      padding-left: 1.25rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Student summary strip in results */
+    .student-summary {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: var(--royal-bar);
+    }
+    .student-summary-item {
+      display: grid;
+      gap: 2px;
+    }
+    .student-summary-val {
+      font-weight: 600;
+      color: var(--on-surface);
+      word-break: break-word;
+    }
+
+    /* Collapsible answers review */
+    details.answers-drawer {
+      border: var(--rule);
+      background: var(--background);
+    }
+    details.answers-drawer summary {
+      padding: var(--space-md);
+      background: var(--surface-container);
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--primary);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.answers-drawer summary::-webkit-details-marker { display: none; }
+
+    .footer-note {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Responsive Breakpoints (Tablet & Mobile & Google Sites iframe widths) */
+    @media (max-width: 960px) {
+      .status-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .area-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts-grid { grid-template-columns: 1fr; }
+      .valuation-grid { grid-template-columns: 1fr; }
+      .student-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .scale-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell { padding: var(--space-md); gap: var(--space-md); }
+      .form-grid { grid-template-columns: 1fr; padding: var(--space-md); }
+      .q-row { grid-template-columns: 1fr; gap: var(--space-sm); padding: var(--space-md) var(--space-sm); }
+      .likert-group { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .likert-sub { display: block; }
+      .status-strip { grid-template-columns: 1fr; }
+      .area-kpi-grid { grid-template-columns: 1fr; }
+      .student-summary { grid-template-columns: 1fr; }
+      .scale-legend { grid-template-columns: 1fr; }
+      .step-tab { flex: 1 1 auto; justify-content: space-between; }
+      .action-row { flex-direction: column; align-items: stretch; }
+      .action-group { width: 100%; }
+      .action-group .btn { flex: 1 1 auto; justify-content: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Print / Browser PDF stylesheet */
+    @media print {
+      .step-nav, .action-row, #btn-reset-quiz, .no-print { display: none !important; }
+      .view-panel { display: none !important; }
+      #panel-results { display: grid !important; }
+      details.answers-drawer { display: block !important; }
+      details.answers-drawer > .data-table-wrap { display: block !important; }
+      body { background: var(--background); }
+      .app-shell { max-width: 100%; padding: 0; }
+      .chart-wrap { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="masthead">
+      <div class="masthead-meta">
+        <span class="mono-label">Instrumento original de exploración vocacional · 100 reactivos</span>
+        <span class="tag">Versión experimental de uso educativo · No psicométrica</span>
+      </div>
+      <h1 class="headline-display"><strong>Brújula</strong> de Bachillerato</h1>
+      <p class="masthead-sub">
+        Explora tus preferencias académicas y autopercepciones de aprendizaje en cuatro áreas de bachillerato:
+        <strong>Histórico-Social</strong>, <strong>Físico-Matemático</strong>, <strong>Químico-Biológico</strong> y <strong>Contabilidad y gestión económico-administrativa</strong>.
+      </p>
+    </header>
+
+    <section class="status-strip no-print" aria-label="Resumen de avance">
+      <div class="tile">
+        <span class="mono-label">Datos del alumno</span>
+        <div class="tile-value" id="kpi-student-status">0 / 5</div>
+        <span class="tile-sub" id="kpi-student-sub">Campos obligatorios pendientes</span>
+      </div>
+      <div class="tile tile--indicated">
+        <span class="mono-label">Reactivos respondidos</span>
+        <div class="tile-value" id="kpi-answered-count">0 / 100</div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="kpi-progress-bar"></div>
+        </div>
+      </div>
+      <div class="tile">
+        <span class="mono-label">Bloque actual</span>
+        <div class="tile-value" id="kpi-current-step">Inicio</div>
+        <span class="tile-sub" id="kpi-step-sub">Registro e instrucciones</span>
+      </div>
+      <div class="tile">
+        <span class="mono-label">Reporte oficial PDF</span>
+        <div class="tile-value" id="kpi-pdf-status">Bloqueado</div>
+        <span class="tile-sub" id="kpi-pdf-sub">Completa los 100 reactivos y tus datos</span>
+      </div>
+    </section>
+
+    <nav class="step-nav no-print" aria-label="Navegación por bloques">
+      <button type="button" class="step-tab is-active" id="tab-0" onclick="goToView(0)">
+        <span>0. Datos</span>
+        <span class="step-count" id="tab-count-0">0/5</span>
+      </button>
+      <button type="button" class="step-tab" id="tab-1" onclick="goToView(1)">
+        <span>1. 1–20</span>
+        <span class="step-count" id="tab-count-1">0/20</span>
+      </button>
+      <button type="button" class="step-tab" id="tab-2" onclick="goToView(2)">
+        <span>2. 21–40</span>
+        <span class="step-count" id="tab-count-2">0/20</span>
+      </button>
+      <button type="button" class="step-tab" id="tab-3" onclick="goToView(3)">
+        <span>3. 41–60</span>
+        <span class="step-count" id="tab-count-3">0/20</span>
+      </button>
+      <button type="button" class="step-tab" id="tab-4" onclick="goToView(4)">
+        <span>4. 61–80</span>
+        <span class="step-count" id="tab-count-4">0/20</span>
+      </button>
+      <button type="button" class="step-tab" id="tab-5" onclick="goToView(5)">
+        <span>5. 81–100</span>
+        <span class="step-count" id="tab-count-5">0/20</span>
+      </button>
+      <button type="button" class="step-tab" id="tab-6" onclick="goToView(6)">
+        <span>6. Resultados y PDF</span>
+        <span class="step-count" id="tab-count-6">Pendiente</span>
+      </button>
+    </nav>
+
+    <!-- VISTA 0: DATOS DEL ALUMNO E INSTRUCCIONES -->
+    <section id="panel-0" class="view-panel is-visible" aria-labelledby="heading-student">
+      <div class="section-head">
+        <h2 class="section-title" id="heading-student">Registro del alumno e instrucciones</h2>
+        <span class="mono-label">Tiempo orientativo: 25 a 40 minutos</span>
+      </div>
+
+      <div class="notice">
+        <p class="notice-title">Entrega en Control Escolar</p>
+        <p class="notice-body">
+          Al concluir las 100 preguntas se calculará tu perfil con gráficas y valoración vocacional.
+          <strong>El reporte final en PDF deberá descargarse y compartirse con el departamento de control escolar de cada plantel.</strong>
+          No es posible generar ni descargar el reporte antes de responder la totalidad del cuestionario.
+        </p>
+      </div>
+
+      <div class="form-grid">
+        <div class="field field--full">
+          <label class="field-label" for="student-nombre">Nombre completo del alumno(a)</label>
+          <input class="field-input" type="text" id="student-nombre" autocomplete="name" oninput="handleStudentInput('nombre', this.value)">
+          <span class="field-hint">Escribe tu nombre y apellidos tal como aparecen en tu registro escolar.</span>
+          <span class="field-error" id="err-nombre"></span>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="student-grado">Grado</label>
+          <input class="field-input" type="text" id="student-grado" oninput="handleStudentInput('grado', this.value)">
+          <span class="field-hint">Ejemplo: 3.° de secundaria o 2.° semestre.</span>
+          <span class="field-error" id="err-grado"></span>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="student-grupo">Grupo</label>
+          <input class="field-input" type="text" id="student-grupo" oninput="handleStudentInput('grupo', this.value)">
+          <span class="field-hint">Ejemplo: A, B, 302, Matutino.</span>
+          <span class="field-error" id="err-grupo"></span>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="student-plantel">Plantel</label>
+          <input class="field-input" type="text" id="student-plantel" oninput="handleStudentInput('plantel', this.value)">
+          <span class="field-hint">Nombre o clave del plantel educativo.</span>
+          <span class="field-error" id="err-plantel"></span>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="student-fecha">Fecha de aplicación</label>
+          <input class="field-input" type="date" id="student-fecha" oninput="handleStudentInput('fecha', this.value)">
+          <span class="field-hint">Fecha en la que realizas el inventario.</span>
+          <span class="field-error" id="err-fecha"></span>
+        </div>
+      </div>
+
+      <div class="notice">
+        <p class="notice-title">Instrucciones para responder</p>
+        <p class="notice-body">
+          Lee las 100 afirmaciones organizadas en 5 bloques de 20 reactivos y marca una respuesta por fila en la escala del 1 al 5.
+          Piensa en lo que realmente te interesa y en lo que consideras que podrías aprender con práctica; no respondas según lo que otras personas esperan de ti.
+          No hay respuestas correctas o incorrectas. Las habilidades cambian y pueden desarrollarse.
+        </p>
+      </div>
+
+      <div class="scale-legend" aria-label="Escala de respuesta del 1 al 5">
+        <div class="scale-legend-item"><span class="scale-num">1</span><span>Nada de acuerdo</span></div>
+        <div class="scale-legend-item"><span class="scale-num">2</span><span>Poco de acuerdo</span></div>
+        <div class="scale-legend-item"><span class="scale-num">3</span><span>Ni de acuerdo ni en desacuerdo</span></div>
+        <div class="scale-legend-item"><span class="scale-num">4</span><span>De acuerdo</span></div>
+        <div class="scale-legend-item"><span class="scale-num">5</span><span>Totalmente de acuerdo</span></div>
+      </div>
+
+      <div class="action-row">
+        <div class="action-group">
+          <button type="button" class="btn btn-ghost" id="btn-reset-home" onclick="resetQuestionnaire(this)">Reiniciar respuestas</button>
+        </div>
+        <div class="action-group">
+          <button type="button" class="btn btn-primary" onclick="startFromStudentForm()">Continuar al Bloque 1 (Reactivos 1–20) →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTAS 1..5: BLOQUES DE 20 REACTIVOS -->
+    <section id="panel-block" class="view-panel" aria-labelledby="heading-block">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="heading-block">Bloque 1 de 5 · Reactivos 1–20</h2>
+          <span class="mono-label" id="block-progress-label">0 de 20 respondidos en este bloque</span>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btn-jump-pending" onclick="jumpToFirstPendingInBlock()">Ir al primer pendiente</button>
+      </div>
+
+      <div class="scale-legend" aria-label="Escala de calificación">
+        <div class="scale-legend-item"><span class="scale-num">1</span><span>Nada de acuerdo</span></div>
+        <div class="scale-legend-item"><span class="scale-num">2</span><span>Poco de acuerdo</span></div>
+        <div class="scale-legend-item"><span class="scale-num">3</span><span>Ni de acuerdo ni en desacuerdo</span></div>
+        <div class="scale-legend-item"><span class="scale-num">4</span><span>De acuerdo</span></div>
+        <div class="scale-legend-item"><span class="scale-num">5</span><span>Totalmente de acuerdo</span></div>
+      </div>
+
+      <div id="block-questions-container" class="questions-list"></div>
+
+      <div class="action-row">
+        <div class="action-group">
+          <button type="button" class="btn btn-secondary" id="btn-prev-block" onclick="prevBlock()">← Anterior</button>
+        </div>
+        <span class="mono-label" id="block-footer-status">Revisa que todas las filas tengan una respuesta</span>
+        <div class="action-group">
+          <button type="button" class="btn btn-primary" id="btn-next-block" onclick="nextBlock()">Siguiente bloque →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 6: RESULTADOS Y DESCARGA PDF -->
+    <section id="panel-results" class="view-panel" aria-labelledby="heading-results">
+      <div class="section-head">
+        <h2 class="section-title" id="heading-results">Valoración vocacional y reporte PDF</h2>
+        <span class="mono-label" id="results-folio">Folio pendiente</span>
+      </div>
+
+      <!-- Estado bloqueado cuando falta algún dato o pregunta -->
+      <div id="results-locked-box" class="notice notice--error">
+        <p class="notice-title">Cuestionario incompleto — Reporte PDF bloqueado</p>
+        <p class="notice-body" id="locked-summary-text">
+          Para calcular tus resultados y habilitar la descarga del reporte en PDF debes completar todos los datos del alumno y responder los 100 reactivos.
+        </p>
+        <div class="missing-list" id="locked-missing-actions"></div>
+      </div>
+
+      <!-- Contenido completo desbloqueado -->
+      <div id="results-unlocked-content" style="display: none; gap: var(--space-lg);">
+        <div class="notice">
+          <p class="notice-title">Indicación oficial para Control Escolar</p>
+          <p class="notice-body">
+            Este reporte final contiene tus datos de identificación, tus 100 respuestas, tus gráficas comparativas y la valoración orientativa sobre la elección de tu área de bachillerato.
+            <strong>Deberás descargarlo en PDF y compartirlo con el departamento de control escolar de cada plantel.</strong>
+          </p>
+        </div>
+
+        <div class="action-row no-print" style="border-top: 0; padding-top: 0;">
+          <div class="action-group">
+            <button type="button" class="btn btn-primary" id="btn-download-pdf" onclick="downloadOfficialPDF()">Descargar reporte final en PDF</button>
+            <button type="button" class="btn btn-secondary" onclick="window.print()">Imprimir / Guardar PDF (navegador)</button>
+          </div>
+          <div class="action-group">
+            <button type="button" class="btn btn-ghost" id="btn-reset-quiz" onclick="resetQuestionnaire(this)">Reiniciar cuestionario</button>
+          </div>
+        </div>
+        <div id="pdf-feedback" class="notice notice--positive" style="display: none;">
+          <p class="notice-title" id="pdf-feedback-title">Reporte PDF descargado</p>
+          <p class="notice-body" id="pdf-feedback-body"></p>
+        </div>
+
+        <!-- Ficha de datos del alumno -->
+        <div class="student-summary" aria-label="Datos del alumno">
+          <div class="student-summary-item">
+            <span class="mono-label">Nombre</span>
+            <span class="student-summary-val" id="res-nombre">—</span>
+          </div>
+          <div class="student-summary-item">
+            <span class="mono-label">Grado</span>
+            <span class="student-summary-val" id="res-grado">—</span>
+          </div>
+          <div class="student-summary-item">
+            <span class="mono-label">Grupo</span>
+            <span class="student-summary-val" id="res-grupo">—</span>
+          </div>
+          <div class="student-summary-item">
+            <span class="mono-label">Plantel</span>
+            <span class="student-summary-val" id="res-plantel">—</span>
+          </div>
+          <div class="student-summary-item">
+            <span class="mono-label">Fecha</span>
+            <span class="student-summary-val" id="res-fecha">—</span>
+          </div>
+        </div>
+
+        <!-- 4 Tarjetas KPI por área -->
+        <div class="area-kpi-grid" id="area-kpi-grid"></div>
+
+        <!-- Gráficas -->
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div>
+              <h3 class="chart-title">Interés vocacional por área</h3>
+              <span class="mono-label">Escala 20 a 100 puntos (20 reactivos por área)</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chart-interest" aria-label="Gráfica de interés vocacional por área"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div>
+              <h3 class="chart-title">Comparativo: Interés vs. Capacidad autopercibida</h3>
+              <span class="mono-label">Porcentaje de escala propia (dimensiones separadas)</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chart-comparison" aria-label="Gráfica comparativa de interés y capacidad autopercibida"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hoja de calificación -->
+        <div>
+          <div class="section-head">
+            <h3 class="section-title" style="font-size: var(--subhead-size);">Hoja de calificación</h3>
+            <span class="mono-label">Interés y capacidad se reportan por separado</span>
+          </div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Área de bachillerato</th>
+                  <th class="num-col">Interés (20–100)</th>
+                  <th class="num-col">Capacidad autopercibida (5–25)</th>
+                  <th class="num-col">Puesto por interés</th>
+                  <th>Observación orientativa</th>
+                </tr>
+              </thead>
+              <tbody id="scoring-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Valoración e interpretación responsable -->
+        <div class="valuation-grid">
+          <div class="valuation-card">
+            <h3>Valoración sobre la elección de bachillerato</h3>
+            <div id="valuation-narrative" style="display: grid; gap: var(--space-sm);"></div>
+          </div>
+          <div class="valuation-card">
+            <h3>Preguntas guía para tu entrevista breve</h3>
+            <p class="mono-label">Conversa estas preguntas con orientación educativa o tutoría</p>
+            <ul>
+              <li>¿Cuáles son las tres asignaturas o actividades que más disfrutas y por qué?</li>
+              <li>¿En qué área te gustaría participar en un proyecto real durante un mes?</li>
+              <li>¿Qué materias quisieras aprender aunque todavía no obtengas buenas calificaciones?</li>
+              <li>¿Qué esperan tu familia y tus amistades de tu decisión? ¿Coincide con lo que deseas?</li>
+              <li>¿Qué información de los planes de estudio necesitas antes de decidir?</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Tabla de las 100 respuestas -->
+        <details class="answers-drawer" id="answers-drawer">
+          <summary>
+            <span>Ver registro completo de las 100 respuestas (incluido en el PDF)</span>
+            <span class="mono-label">100 / 100</span>
+          </summary>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="num-col">N.º</th>
+                  <th>Área</th>
+                  <th>Dimensión</th>
+                  <th>Afirmación</th>
+                  <th class="num-col">Respuesta</th>
+                </tr>
+              </thead>
+              <tbody id="all-answers-tbody"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span><strong>Brújula de Bachillerato</strong> · Instrumento original de exploración vocacional (versión educativa, no estandarizada).</span>
+      <span>Fundamento didáctico basado en la guía docente y clave de calificación institucional; las puntuaciones de interés y capacidad autopercibida no constituyen percentiles ni diagnósticos psicológicos.</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. DATOS DEL INSTRUMENTO (100 REACTIVOS + CLAVE OFICIAL)
+    // =========================================================================
+    const SCALE_LABELS = {
+      1: `Nada de acuerdo`,
+      2: `Poco de acuerdo`,
+      3: `Ni de acuerdo ni en desacuerdo`,
+      4: `De acuerdo`,
+      5: `Totalmente de acuerdo`
+    };
+
+    const SCALE_SHORT = {
+      1: `Nada`,
+      2: `Poco`,
+      3: `Neutro`,
+      4: `Acuerdo`,
+      5: `Total`
+    };
+
+    const AREAS_META = {
+      HS: {
+        code: `HS`,
+        name: `Histórico-Social`,
+        shortName: `Histórico-Social`,
+        interestIds: [4, 6, 9, 15, 22, 27, 30, 33, 43, 46, 50, 56, 63, 67, 71, 76, 84, 86, 92, 96],
+        capacityIds: [17, 37, 60, 77, 100],
+        themes: `análisis histórico y cultural, problemáticas sociales, derechos ciudadanos, derecho e instituciones, comunicación, debate, ética y comportamiento comunitario`,
+        colorVar: `--data-1`
+      },
+      FM: {
+        code: `FM`,
+        name: `Físico-Matemático`,
+        shortName: `Físico-Matemático`,
+        interestIds: [1, 7, 10, 14, 23, 28, 31, 35, 41, 45, 51, 55, 62, 68, 70, 74, 83, 88, 91, 95],
+        capacityIds: [18, 39, 59, 79, 98],
+        themes: `razonamiento lógico-matemático, física, cálculo, geometría, programación, ingeniería, estructuras, electricidad, análisis de datos y modelado científico`,
+        colorVar: `--data-2`
+      },
+      QB: {
+        code: `QB`,
+        name: `Químico-Biológico`,
+        shortName: `Químico-Biológico`,
+        interestIds: [2, 8, 11, 16, 21, 26, 32, 34, 42, 48, 49, 54, 61, 65, 72, 75, 81, 87, 90, 94],
+        capacityIds: [19, 38, 58, 78, 97],
+        themes: `biología celular y genética, química experimental, salud y medicina, nutrición, farmacología, laboratorio, ecología y conservación ambiental`,
+        colorVar: `--data-3`
+      },
+      CO: {
+        code: `CO`,
+        name: `Contabilidad y gestión económico-administrativa`,
+        shortName: `Contabilidad`,
+        interestIds: [3, 5, 12, 13, 24, 25, 29, 36, 44, 47, 52, 53, 64, 66, 69, 73, 82, 85, 89, 93],
+        capacityIds: [20, 40, 57, 80, 99],
+        themes: `contabilidad, presupuestos, control financiero, administración de empresas y proyectos, costos, inventarios, fiscalidad y hojas de cálculo`,
+        colorVar: `--data-4`
+      }
+    };
+
+    const QUESTIONS = [
+      { id: 1, text: `Me gustaría resolver acertijos que impliquen razonamiento lógico.` },
+      { id: 2, text: `Me gustaría observar células o tejidos con un microscopio.` },
+      { id: 3, text: `Me gustaría registrar ordenadamente los ingresos y gastos de un proyecto.` },
+      { id: 4, text: `Me gustaría investigar cómo vivían las personas en distintas épocas.` },
+      { id: 5, text: `Disfrutaría elaborar un presupuesto para organizar un evento escolar.` },
+      { id: 6, text: `Disfrutaría analizar por qué surgen problemas sociales en una comunidad.` },
+      { id: 7, text: `Disfrutaría descubrir patrones en series de números o figuras.` },
+      { id: 8, text: `Disfrutaría estudiar cómo funcionan los órganos del cuerpo humano.` },
+      { id: 9, text: `Me interesa conversar sobre los derechos y las responsabilidades ciudadanas.` },
+      { id: 10, text: `Me atrae comprender cómo funcionan las fuerzas y el movimiento.` },
+      { id: 11, text: `Me interesa conocer cómo reaccionan distintas sustancias.` },
+      { id: 12, text: `Me interesa entender cómo se administra el dinero en una organización.` },
+      { id: 13, text: `Me gustaría revisar facturas y comprobantes para llevar un control.` },
+      { id: 14, text: `Me gustaría utilizar fórmulas para explicar situaciones de la vida diaria.` },
+      { id: 15, text: `Me gustaría explicar las causas de un acontecimiento histórico.` },
+      { id: 16, text: `Me gustaría investigar las causas de una enfermedad y su prevención.` },
+      { id: 17, text: `Considero que puedo distinguir hechos de opiniones al leer una noticia.` },
+      { id: 18, text: `Considero que puedo seguir una secuencia lógica para resolver un problema.` },
+      { id: 19, text: `Considero que puedo observar con atención y registrar datos de un experimento.` },
+      { id: 20, text: `Considero que puedo organizar cantidades y registros con cuidado.` },
+      { id: 21, text: `Disfrutaría aprender sobre genética y herencia.` },
+      { id: 22, text: `Me atrae leer testimonios para comprender diferentes experiencias humanas.` },
+      { id: 23, text: `Disfrutaría diseñar una estructura y calcular si es estable.` },
+      { id: 24, text: `Disfrutaría comparar costos antes de tomar una decisión de compra.` },
+      { id: 25, text: `Me atrae aprender cómo funcionan las pequeñas empresas.` },
+      { id: 26, text: `Me atrae realizar experimentos de laboratorio siguiendo medidas de seguridad.` },
+      { id: 27, text: `Disfrutaría participar en debates respetuosos sobre asuntos públicos.` },
+      { id: 28, text: `Me interesa saber cómo funcionan los circuitos eléctricos.` },
+      { id: 29, text: `Me gustaría diseñar una hoja de cálculo para ordenar información financiera.` },
+      { id: 30, text: `Me gustaría estudiar cómo influyen la cultura y las tradiciones en la sociedad.` },
+      { id: 31, text: `Me gustaría programar una solución sencilla para un problema.` },
+      { id: 32, text: `Me gustaría analizar la calidad del agua de mi comunidad.` },
+      { id: 33, text: `Me interesa comparar distintas interpretaciones de un mismo hecho histórico.` },
+      { id: 34, text: `Disfrutaría conocer la diversidad de plantas, animales y microorganismos.` },
+      { id: 35, text: `Disfrutaría interpretar gráficas que describen cambios y tendencias.` },
+      { id: 36, text: `Disfrutaría planear cómo ahorrar para cumplir una meta.` },
+      { id: 37, text: `Puedo explicar con claridad el contexto y las causas de un problema social.` },
+      { id: 38, text: `Puedo seguir procedimientos de laboratorio y normas de seguridad.` },
+      { id: 39, text: `Puedo revisar mis cálculos e identificar errores para corregirlos.` },
+      { id: 40, text: `Puedo revisar datos numéricos y detectar inconsistencias.` },
+      { id: 41, text: `Me atrae investigar cómo funcionan máquinas y mecanismos.` },
+      { id: 42, text: `Me interesa aprender cómo actúan los medicamentos en el organismo.` },
+      { id: 43, text: `Disfrutaría diseñar una encuesta sobre necesidades de mi comunidad.` },
+      { id: 44, text: `Me interesa analizar la diferencia entre ingresos, costos y ganancias.` },
+      { id: 45, text: `Me gustaría aprender a medir con precisión distancias, tiempos o velocidades.` },
+      { id: 46, text: `Me gustaría conocer las razones de las desigualdades sociales.` },
+      { id: 47, text: `Me gustaría colaborar en la administración de un negocio escolar.` },
+      { id: 48, text: `Me gustaría comprender las transformaciones químicas de los alimentos.` },
+      { id: 49, text: `Disfrutaría investigar el funcionamiento de los ecosistemas.` },
+      { id: 50, text: `Me atrae investigar cómo funcionan las instituciones y las leyes.` },
+      { id: 51, text: `Disfrutaría experimentar con luz, sonido o energía.` },
+      { id: 52, text: `Disfrutaría organizar inventarios y revisar existencias.` },
+      { id: 53, text: `Me atrae conocer cómo se fijan los precios de los productos.` },
+      { id: 54, text: `Me atrae saber cómo se obtiene evidencia científica en temas de salud.` },
+      { id: 55, text: `Me interesa utilizar geometría para resolver retos de diseño.` },
+      { id: 56, text: `Disfrutaría redactar una crónica o reportaje sobre un tema social.` },
+      { id: 57, text: `Soy capaz de planear un presupuesto sencillo y ajustarlo si es necesario.` },
+      { id: 58, text: `Soy capaz de relacionar evidencias con explicaciones sobre procesos biológicos.` },
+      { id: 59, text: `Soy capaz de interpretar una gráfica y explicar lo que representa.` },
+      { id: 60, text: `Soy capaz de escuchar puntos de vista distintos y formular argumentos respetuosos.` },
+      { id: 61, text: `Me gustaría aprender a identificar sustancias mediante sus propiedades.` },
+      { id: 62, text: `Me gustaría comparar distintas estrategias para resolver un mismo problema matemático.` },
+      { id: 63, text: `Me interesa aprender sobre filosofía y preguntas éticas.` },
+      { id: 64, text: `Me gustaría comparar opciones de financiamiento con responsabilidad.` },
+      { id: 65, text: `Disfrutaría estudiar bacterias y otros microorganismos.` },
+      { id: 66, text: `Disfrutaría elaborar reportes claros sobre movimientos de dinero.` },
+      { id: 67, text: `Me gustaría proponer acciones para mejorar la convivencia comunitaria.` },
+      { id: 68, text: `Disfrutaría explorar cómo se utilizan las matemáticas en la tecnología.` },
+      { id: 69, text: `Me interesa aprender principios de ética y transparencia financiera.` },
+      { id: 70, text: `Me atrae construir modelos que expliquen fenómenos físicos.` },
+      { id: 71, text: `Disfrutaría analizar mensajes en medios de comunicación y redes sociales.` },
+      { id: 72, text: `Me interesa conocer cómo influyen la nutrición y los hábitos en la salud.` },
+      { id: 73, text: `Me gustaría ayudar a un emprendimiento a organizar sus cuentas.` },
+      { id: 74, text: `Me gustaría aprender más sobre astronomía y el movimiento de los cuerpos.` },
+      { id: 75, text: `Me gustaría analizar los efectos de la contaminación en los seres vivos.` },
+      { id: 76, text: `Me atrae explorar los cambios políticos y culturales de México.` },
+      { id: 77, text: `Puedo organizar información de varias fuentes para elaborar una conclusión.` },
+      { id: 78, text: `Puedo aprender a interpretar tablas y resultados de pruebas científicas.` },
+      { id: 79, text: `Puedo aprender a utilizar fórmulas aunque al principio me resulten difíciles.` },
+      { id: 80, text: `Puedo aprender a usar una hoja de cálculo para ordenar información.` },
+      { id: 81, text: `Disfrutaría formular preguntas y comprobarlas con experimentos biológicos.` },
+      { id: 82, text: `Disfrutaría analizar los resultados económicos de una actividad escolar.` },
+      { id: 83, text: `Disfrutaría trabajar con datos para formular predicciones razonables.` },
+      { id: 84, text: `Me gustaría aprender a interpretar entrevistas y documentos históricos.` },
+      { id: 85, text: `Me atrae planear recursos y tiempos para que un proyecto funcione.` },
+      { id: 86, text: `Disfrutaría organizar un foro escolar sobre un problema de la sociedad.` },
+      { id: 87, text: `Me atrae comprender cómo se mantienen los equilibrios del cuerpo.` },
+      { id: 88, text: `Me interesa comprender por qué funcionan determinadas ecuaciones.` },
+      { id: 89, text: `Me gustaría estudiar cómo afectan los impuestos a personas y negocios.` },
+      { id: 90, text: `Me gustaría estudiar cómo se desarrollan los seres vivos.` },
+      { id: 91, text: `Me gustaría diseñar y probar un prototipo de ingeniería escolar.` },
+      { id: 92, text: `Me interesa comprender el comportamiento de las personas en los grupos.` },
+      { id: 93, text: `Disfrutaría identificar oportunidades para mejorar la organización de una empresa.` },
+      { id: 94, text: `Disfrutaría participar en un proyecto escolar de conservación ambiental.` },
+      { id: 95, text: `Disfrutaría aprender cálculo para estudiar procesos de cambio.` },
+      { id: 96, text: `Me gustaría investigar cómo se toman decisiones que afectan a la comunidad.` },
+      { id: 97, text: `Creo que puedo ser constante al investigar un fenómeno natural.` },
+      { id: 98, text: `Creo que puedo mantener la constancia ante retos matemáticos complejos.` },
+      { id: 99, text: `Creo que puedo mantener el orden y la constancia en tareas de registro.` },
+      { id: 100, text: `Creo que puedo mejorar mis habilidades para investigar fenómenos sociales.` }
+    ];
+
+    // Mapeo rápido por id de reactivo -> área y dimensión
+    const ITEM_KEY = {};
+    Object.values(AREAS_META).forEach(area => {
+      area.interestIds.forEach(id => {
+        ITEM_KEY[id] = { area: area.code, areaName: area.name, dimension: `Interés` };
+      });
+      area.capacityIds.forEach(id => {
+        ITEM_KEY[id] = { area: area.code, areaName: area.name, dimension: `Capacidad autopercibida` };
+      });
+    });
+
+    // =========================================================================
+    // 2. ESTADO DE LA APLICACIÓN Y PERSISTENCIA
+    // =========================================================================
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    const appState = {
+      currentView: 0, // 0 = Datos, 1..5 = Bloques de 20, 6 = Resultados
+      student: {
+        nombre: '',
+        grado: '',
+        grupo: '',
+        plantel: '',
+        fecha: getTodayISO()
+      },
+      answers: {}, // { "1": 4, ..., "100": 5 }
+      folio: ''
+    };
+
+    let chartInterestInstance = null;
+    let chartComparisonInstance = null;
+    let highlightPendingIds = new Set();
+
+    function cssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#1a47b8';
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState({
+            currentView: appState.currentView,
+            student: appState.student,
+            answers: appState.answers,
+            folio: appState.folio
+          });
+        } catch (err) {
+          // Silently continue in standalone embed
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. HELPERS DE VALIDACIÓN Y CÁLCULO
+    // =========================================================================
+    function getAnsweredCount() {
+      let count = 0;
+      for (let i = 1; i <= 100; i++) {
+        const val = appState.answers[i];
+        if (val >= 1 && val <= 5) count++;
+      }
+      return count;
+    }
+
+    function getBlockAnsweredCount(blockNum) {
+      const start = (blockNum - 1) * 20 + 1;
+      const end = blockNum * 20;
+      let count = 0;
+      for (let i = start; i <= end; i++) {
+        if (appState.answers[i] >= 1 && appState.answers[i] <= 5) count++;
+      }
+      return count;
+    }
+
+    function getMissingInBlock(blockNum) {
+      const start = (blockNum - 1) * 20 + 1;
+      const end = blockNum * 20;
+      const missing = [];
+      for (let i = start; i <= end; i++) {
+        if (!(appState.answers[i] >= 1 && appState.answers[i] <= 5)) {
+          missing.push(i);
+        }
+      }
+      return missing;
+    }
+
+    function getStudentFilledCount() {
+      const fields = ['nombre', 'grado', 'grupo', 'plantel', 'fecha'];
+      return fields.filter(f => String(appState.student[f] || '').trim().length > 0).length;
+    }
+
+    function getMissingStudentFields() {
+      const labels = {
+        nombre: 'Nombre completo',
+        grado: 'Grado',
+        grupo: 'Grupo',
+        plantel: 'Plantel',
+        fecha: 'Fecha'
+      };
+      return Object.keys(labels)
+        .filter(k => String(appState.student[k] || '').trim().length === 0)
+        .map(k => ({ key: k, label: labels[k] }));
+    }
+
+    function isEverythingComplete() {
+      return getAnsweredCount() === 100 && getStudentFilledCount() === 5;
+    }
+
+    function computeScores() {
+      const results = Object.values(AREAS_META).map(area => {
+        const interest = area.interestIds.reduce((sum, id) => sum + (Number(appState.answers[id]) || 0), 0);
+        const capacity = area.capacityIds.reduce((sum, id) => sum + (Number(appState.answers[id]) || 0), 0);
+        const interestPct = Math.round(((interest - 20) / 80) * 100);
+        const capacityPct = Math.round(((capacity - 5) / 20) * 100);
+        return {
+          code: area.code,
+          name: area.name,
+          shortName: area.shortName,
+          themes: area.themes,
+          colorVar: area.colorVar,
+          interest,
+          capacity,
+          interestPct,
+          capacityPct
+        };
+      });
+
+      const sorted = [...results].sort((a, b) => {
+        if (b.interest !== a.interest) return b.interest - a.interest;
+        return b.capacity - a.capacity;
+      });
+
+      // Rank assignment (handles ties cleanly)
+      sorted.forEach((item, idx) => {
+        if (idx > 0 && item.interest === sorted[idx - 1].interest) {
+          item.rank = sorted[idx - 1].rank;
+        } else {
+          item.rank = idx + 1;
+        }
+      });
+
+      // Attach rank back to canonical list
+      const byCode = {};
+      sorted.forEach(item => { byCode[item.code] = item; });
+      return { sorted, byCode };
+    }
+
+    function getCapacityBandLabel(capScore) {
+      if (capScore >= 20) return `Confianza declarada alta`;
+      if (capScore >= 14) return `Confianza declarada media-alta`;
+      if (capScore >= 9) return `Confianza declarada en desarrollo`;
+      return `Confianza declarada inicial`;
+    }
+
+    function ensureFolio() {
+      if (!appState.folio) {
+        const now = new Date();
+        const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+        const rand = String(Math.floor(1000 + Math.random() * 9000));
+        appState.folio = `BB-${stamp}-${rand}`;
+      }
+      return appState.folio;
+    }
+
+    // =========================================================================
+    // 4. RENDERIZADO DE UI Y NAVEGACIÓN
+    // =========================================================================
+    function handleStudentInput(field, value) {
+      appState.student[field] = value;
+      const inputEl = document.getElementById(`student-${field}`);
+      const errEl = document.getElementById(`err-${field}`);
+      if (inputEl && value.trim().length > 0) {
+        inputEl.classList.remove('is-invalid');
+        if (errEl) errEl.textContent = '';
+      }
+      updateHeaderStatus();
+      persistState();
+    }
+
+    function validateStudentFormVisually() {
+      const missing = getMissingStudentFields();
+      const allFields = ['nombre', 'grado', 'grupo', 'plantel', 'fecha'];
+      allFields.forEach(f => {
+        const inp = document.getElementById(`student-${f}`);
+        const err = document.getElementById(`err-${f}`);
+        const isMissing = missing.some(m => m.key === f);
+        if (inp) inp.classList.toggle('is-invalid', isMissing);
+        if (err) err.textContent = isMissing ? `Este campo es obligatorio para emitir tu reporte.` : '';
+      });
+      return missing.length === 0;
+    }
+
+    function startFromStudentForm() {
+      validateStudentFormVisually();
+      goToView(1);
+    }
+
+    function updateHeaderStatus() {
+      const studentCount = getStudentFilledCount();
+      const answered = getAnsweredCount();
+      const ready = isEverythingComplete();
+
+      const kpiStudent = document.getElementById('kpi-student-status');
+      const kpiStudentSub = document.getElementById('kpi-student-sub');
+      if (kpiStudent) kpiStudent.textContent = `${studentCount} / 5`;
+      if (kpiStudentSub) {
+        kpiStudentSub.textContent = studentCount === 5 ? `Registro completo` : `Faltan ${5 - studentCount} campos`;
+      }
+
+      const kpiAns = document.getElementById('kpi-answered-count');
+      const kpiBar = document.getElementById('kpi-progress-bar');
+      if (kpiAns) kpiAns.textContent = `${answered} / 100`;
+      if (kpiBar) kpiBar.style.width = `${answered}%`;
+
+      const stepNames = [
+        `Inicio`,
+        `Bloque 1`,
+        `Bloque 2`,
+        `Bloque 3`,
+        `Bloque 4`,
+        `Bloque 5`,
+        `Resultados`
+      ];
+      const stepSubs = [
+        `Registro e instrucciones`,
+        `Reactivos 1 al 20`,
+        `Reactivos 21 al 40`,
+        `Reactivos 41 al 60`,
+        `Reactivos 61 al 80`,
+        `Reactivos 81 al 100`,
+        ready ? `Valoración lista` : `Pendiente de completar`
+      ];
+      const kpiStep = document.getElementById('kpi-current-step');
+      const kpiStepSub = document.getElementById('kpi-step-sub');
+      if (kpiStep) kpiStep.textContent = stepNames[appState.currentView] || `Inicio`;
+      if (kpiStepSub) kpiStepSub.textContent = stepSubs[appState.currentView] || ``;
+
+      const kpiPdf = document.getElementById('kpi-pdf-status');
+      const kpiPdfSub = document.getElementById('kpi-pdf-sub');
+      if (kpiPdf) kpiPdf.textContent = ready ? `Disponible` : `Bloqueado`;
+      if (kpiPdfSub) {
+        kpiPdfSub.textContent = ready
+          ? `Listo para descargar y entregar en Control Escolar`
+          : `Faltan ${100 - answered} reactivos y ${5 - studentCount} datos`;
+      }
+
+      // Update tabs
+      const tab0Count = document.getElementById('tab-count-0');
+      const tab0 = document.getElementById('tab-0');
+      if (tab0Count) tab0Count.textContent = `${studentCount}/5`;
+      if (tab0) tab0.classList.toggle('is-complete', studentCount === 5);
+
+      for (let b = 1; b <= 5; b++) {
+        const cnt = getBlockAnsweredCount(b);
+        const tc = document.getElementById(`tab-count-${b}`);
+        const tb = document.getElementById(`tab-${b}`);
+        if (tc) tc.textContent = cnt === 20 ? `✓ 20/20` : `${cnt}/20`;
+        if (tb) tb.classList.toggle('is-complete', cnt === 20);
+      }
+
+      const tab6Count = document.getElementById('tab-count-6');
+      const tab6 = document.getElementById('tab-6');
+      if (tab6Count) tab6Count.textContent = ready ? `Listo` : `Pendiente`;
+      if (tab6) tab6.classList.toggle('is-complete', ready);
+    }
+
+    function goToView(viewIdx, scrollToId) {
+      appState.currentView = viewIdx;
+
+      for (let i = 0; i <= 6; i++) {
+        const tab = document.getElementById(`tab-${i}`);
+        if (tab) tab.classList.toggle('is-active', i === viewIdx);
+      }
+
+      const panel0 = document.getElementById('panel-0');
+      const panelBlock = document.getElementById('panel-block');
+      const panelResults = document.getElementById('panel-results');
+
+      if (panel0) panel0.classList.toggle('is-visible', viewIdx === 0);
+      if (panelBlock) panelBlock.classList.toggle('is-visible', viewIdx >= 1 && viewIdx <= 5);
+      if (panelResults) panelResults.classList.toggle('is-visible', viewIdx === 6);
+
+      if (viewIdx >= 1 && viewIdx <= 5) {
+        renderBlock(viewIdx);
+      } else if (viewIdx === 6) {
+        renderResultsView();
+      }
+
+      updateHeaderStatus();
+      persistState();
+
+      if (scrollToId) {
+        const targetEl = document.getElementById(scrollToId);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function renderBlock(blockNum) {
+      const start = (blockNum - 1) * 20 + 1;
+      const end = blockNum * 20;
+      const heading = document.getElementById('heading-block');
+      const progLabel = document.getElementById('block-progress-label');
+      const container = document.getElementById('block-questions-container');
+      const prevBtn = document.getElementById('btn-prev-block');
+      const nextBtn = document.getElementById('btn-next-block');
+      const jumpBtn = document.getElementById('btn-jump-pending');
+      const footerStatus = document.getElementById('block-footer-status');
+
+      if (heading) heading.textContent = `Bloque ${blockNum} de 5 · Reactivos ${start}–${end}`;
+
+      const blockCount = getBlockAnsweredCount(blockNum);
+      if (progLabel) progLabel.textContent = `${blockCount} de 20 respondidos en este bloque`;
+      if (footerStatus) {
+        footerStatus.textContent = blockCount === 20
+          ? `Bloque ${blockNum} completo ✓`
+          : `Faltan ${20 - blockCount} reactivos por responder en este bloque`;
+      }
+      if (jumpBtn) jumpBtn.style.display = blockCount === 20 ? 'none' : 'inline-flex';
+
+      if (prevBtn) {
+        prevBtn.textContent = blockNum === 1 ? `← Datos del alumno` : `← Bloque ${blockNum - 1}`;
+      }
+      if (nextBtn) {
+        nextBtn.textContent = blockNum === 5 ? `Ir a Resultados y PDF →` : `Siguiente bloque (${blockNum + 1}) →`;
+      }
+
+      if (!container) return;
+
+      const slice = QUESTIONS.slice(start - 1, end);
+      container.innerHTML = slice.map(q => {
+        const selected = appState.answers[q.id];
+        const isHl = highlightPendingIds.has(q.id) && !(selected >= 1 && selected <= 5);
+        const btns = [1, 2, 3, 4, 5].map(val => {
+          const selClass = selected === val ? ` is-selected` : ``;
+          const pressed = selected === val ? `true` : `false`;
+          return `
+            <button
+              type="button"
+              class="likert-btn${selClass}"
+              aria-pressed="${pressed}"
+              aria-label="Reactivo ${q.id}: ${val} - ${SCALE_LABELS[val]}"
+              title="${val} · ${SCALE_LABELS[val]}"
+              onclick="selectAnswer(${q.id}, ${val}, ${blockNum})">
+              <span>${val}</span>
+              <span class="likert-sub">${SCALE_SHORT[val]}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="q-row${isHl ? ' is-unanswered-highlight' : ''}" id="q-row-${q.id}">
+            <div class="q-text-wrap">
+              <span class="q-num">${String(q.id).padStart(3, '0')}</span>
+              <span class="q-text">${q.text}</span>
+            </div>
+            <div class="likert-group" role="group" aria-label="Opciones para reactivo ${q.id}">
+              ${btns}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectAnswer(questionId, value, blockNum) {
+      appState.answers[questionId] = value;
+      highlightPendingIds.delete(questionId);
+
+      // Update just that row without losing focus/scroll
+      const row = document.getElementById(`q-row-${questionId}`);
+      if (row) {
+        row.classList.remove('is-unanswered-highlight');
+        const buttons = row.querySelectorAll('.likert-btn');
+        buttons.forEach((btn, idx) => {
+          const val = idx + 1;
+          const isSel = val === value;
+          btn.classList.toggle('is-selected', isSel);
+          btn.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+        });
+      }
+
+      const blockCount = getBlockAnsweredCount(blockNum);
+      const progLabel = document.getElementById('block-progress-label');
+      const footerStatus = document.getElementById('block-footer-status');
+      const jumpBtn = document.getElementById('btn-jump-pending');
+      if (progLabel) progLabel.textContent = `${blockCount} de 20 respondidos en este bloque`;
+      if (footerStatus) {
+        footerStatus.textContent = blockCount === 20
+          ? `Bloque ${blockNum} completo ✓`
+          : `Faltan ${20 - blockCount} reactivos por responder en este bloque`;
+      }
+      if (jumpBtn) jumpBtn.style.display = blockCount === 20 ? 'none' : 'inline-flex';
+
+      updateHeaderStatus();
+      persistState();
+    }
+
+    function jumpToFirstPendingInBlock() {
+      const blockNum = appState.currentView;
+      if (blockNum < 1 || blockNum > 5) return;
+      const missing = getMissingInBlock(blockNum);
+      if (missing.length === 0) return;
+      missing.forEach(id => highlightPendingIds.add(id));
+      renderBlock(blockNum);
+      const firstRow = document.getElementById(`q-row-${missing[0]}`);
+      if (firstRow) firstRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function prevBlock() {
+      if (appState.currentView > 0) {
+        goToView(appState.currentView - 1);
+      }
+    }
+
+    function nextBlock() {
+      if (appState.currentView >= 1 && appState.currentView <= 5) {
+        goToView(appState.currentView + 1);
+      }
+    }
+
+    // =========================================================================
+    // 5. RESULTADOS, GRÁFICAS Y VALORACIÓN
+    // =========================================================================
+    function renderResultsView() {
+      const lockedBox = document.getElementById('results-locked-box');
+      const unlockedBox = document.getElementById('results-unlocked-content');
+      const folioLabel = document.getElementById('results-folio');
+
+      if (!isEverythingComplete()) {
+        if (lockedBox) lockedBox.style.display = 'grid';
+        if (unlockedBox) unlockedBox.style.display = 'none';
+        if (folioLabel) folioLabel.textContent = `Folio pendiente`;
+
+        const missingStudent = getMissingStudentFields();
+        const totalMissing = 100 - getAnsweredCount();
+        const summaryEl = document.getElementById('locked-summary-text');
+        const actionsEl = document.getElementById('locked-missing-actions');
+
+        if (summaryEl) {
+          const parts = [];
+          if (missingStudent.length > 0) {
+            parts.push(`Faltan ${missingStudent.length} datos del alumno (${missingStudent.map(m => m.label).join(', ')}).`);
+          }
+          if (totalMissing > 0) {
+            parts.push(`Faltan ${totalMissing} reactivos por responder de los 100 totales.`);
+          }
+          parts.push(`La visualización de resultados y la descarga del reporte en PDF permanecerán bloqueadas hasta completar el 100%.`);
+          summaryEl.textContent = parts.join(' ');
+        }
+
+        if (actionsEl) {
+          let html = '';
+          if (missingStudent.length > 0) {
+            html += `<button type="button" class="missing-jump-btn" onclick="goToMissingStudent()">Completar datos del alumno (${missingStudent.length})</button>`;
+          }
+          for (let b = 1; b <= 5; b++) {
+            const miss = getMissingInBlock(b);
+            if (miss.length > 0) {
+              const preview = miss.slice(0, 4).join(', ') + (miss.length > 4 ? '…' : '');
+              html += `<button type="button" class="missing-jump-btn" onclick="jumpToBlockAndMissing(${b}, ${miss[0]})">Bloque ${b}: faltan ${miss.length} (${preview})</button>`;
+            }
+          }
+          actionsEl.innerHTML = html;
+        }
+        return;
+      }
+
+      // Todo completo -> desbloquear resultados
+      if (lockedBox) lockedBox.style.display = 'none';
+      if (unlockedBox) unlockedBox.style.display = 'grid';
+      const folio = ensureFolio();
+      if (folioLabel) folioLabel.textContent = `Folio: ${folio}`;
+
+      // Poblar ficha alumno
+      const s = appState.student;
+      setText('res-nombre', s.nombre.trim());
+      setText('res-grado', s.grado.trim());
+      setText('res-grupo', s.grupo.trim());
+      setText('res-plantel', s.plantel.trim());
+      setText('res-fecha', formatSpanishDate(s.fecha));
+
+      const { sorted, byCode } = computeScores();
+      const topRank = 1;
+
+      // Render KPI cards (ordenados por puesto de interés)
+      const kpiGrid = document.getElementById('area-kpi-grid');
+      if (kpiGrid) {
+        kpiGrid.innerHTML = sorted.map(item => `
+          <div class="area-kpi${item.rank === topRank ? ' is-top' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-xs);">
+              <span class="mono-label">Puesto ${item.rank}.°</span>
+              ${item.rank === 1 ? `<span class="tag">Mayor interés</span>` : ``}
+            </div>
+            <div class="area-kpi-name">${item.name}</div>
+            <div class="area-kpi-metrics">
+              <div class="area-kpi-big">${item.interest} <span style="font-size:0.875rem; color:var(--on-surface-variant);">/ 100</span></div>
+              <div class="area-kpi-cap">Capacidad autopercibida: ${item.capacity} / 25</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render Scoring Table
+      const tbody = document.getElementById('scoring-table-body');
+      if (tbody) {
+        const canonicalOrder = ['HS', 'FM', 'QB', 'CO'];
+        tbody.innerHTML = canonicalOrder.map(code => {
+          const item = byCode[code];
+          const obs = item.rank === 1
+            ? `Preferencia relativa más alta · ${getCapacityBandLabel(item.capacity)}`
+            : item.rank === 2
+              ? `Segunda preferencia · ${getCapacityBandLabel(item.capacity)}`
+              : getCapacityBandLabel(item.capacity);
+          return `
+            <tr>
+              <td><strong>${item.name}</strong></td>
+              <td class="num-col">${item.interest} / 100</td>
+              <td class="num-col">${item.capacity} / 25</td>
+              <td class="num-col">${item.rank}.°</td>
+              <td>${obs}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Render Valoración
+      renderValuationNarrative(sorted);
+
+      // Render All 100 answers table
+      renderAllAnswersTable();
+
+      // Render Charts
+      renderCharts(sorted);
+    }
+
+    function setText(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+
+    function formatSpanishDate(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '—';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function goToMissingStudent() {
+      validateStudentFormVisually();
+      goToView(0);
+    }
+
+    function jumpToBlockAndMissing(blockNum, firstId) {
+      getMissingInBlock(blockNum).forEach(id => highlightPendingIds.add(id));
+      goToView(blockNum, `q-row-${firstId}`);
+    }
+
+    function buildValuationParagraphs(sorted) {
+      const first = sorted[0];
+      const second = sorted[1];
+      const third = sorted[2];
+      const fourth = sorted[3];
+      const diff12 = first.interest - second.interest;
+      const isTie = diff12 === 0;
+      const isClose = diff12 <= 8;
+
+      const p1 = isTie
+        ? `Tu perfil muestra un empate en la preferencia más alta entre ${first.name} (${first.interest}/100 pts) y ${second.name} (${second.interest}/100 pts). Cuando dos áreas comparten la puntuación superior, conviene explorar un perfil combinado sin forzar una sola opción.`
+        : isClose
+          ? `Tu área con mayor interés declarado es ${first.name} (${first.interest}/100 pts), seguida muy de cerca por ${second.name} (${second.interest}/100 pts), con una diferencia de apenas ${diff12} puntos. Debido a la cercanía entre ambas puntuaciones, se recomienda explorar un perfil combinado que integre intereses de las dos áreas.`
+          : `Tu área con mayor preferencia relativa de interés es ${first.name} (${first.interest}/100 pts), seguida en segundo lugar por ${second.name} (${second.interest}/100 pts), con una brecha de ${diff12} puntos respecto a la primera. En tercer y cuarto sitio se ubican ${third.name} (${third.interest}/100) y ${fourth.name} (${fourth.interest}/100).`;
+
+      const p2 = `En la dimensión de capacidad autopercibida (evaluada por separado en escala de 5 a 25 puntos), obtuviste ${first.capacity}/25 en ${first.shortName} (${getCapacityBandLabel(first.capacity).toLowerCase()}) y ${second.capacity}/25 en ${second.shortName} (${getCapacityBandLabel(second.capacity).toLowerCase()}). Recuerda que este puntaje refleja tu confianza declarada al momento de responder, no una aptitud demostrada ni tu rendimiento escolar definitivo.`;
+
+      const p3 = isClose
+        ? `Temas y actividades afines para explorar en tu bachillerato: en ${first.name} destacan ${first.themes}; mientras que en ${second.name} resaltan ${second.themes}.`
+        : `Líneas de estudio y actividades vinculadas a tu área principal (${first.name}): ${first.themes}. Como área complementaria de exploración (${second.name}), puedes revisar temas de ${second.themes}.`;
+
+      const p4 = `Interpretación responsable: las puntuaciones reflejan preferencias relativas dentro de estas cuatro opciones educativas; no equivalen a percentiles ni determinan un destino vocacional fijo. Contrasta este resultado con tus calificaciones, materias que más disfrutas, planes de estudio de tu plantel y la orientación de Control Escolar.`;
+
+      return [p1, p2, p3, p4];
+    }
+
+    function renderValuationNarrative(sorted) {
+      const container = document.getElementById('valuation-narrative');
+      if (!container) return;
+      const paragraphs = buildValuationParagraphs(sorted);
+      container.innerHTML = paragraphs.map(text => `<p>${text}</p>`).join('');
+    }
+
+    function renderAllAnswersTable() {
+      const tbody = document.getElementById('all-answers-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = QUESTIONS.map(q => {
+        const meta = ITEM_KEY[q.id];
+        const val = appState.answers[q.id];
+        return `
+          <tr>
+            <td class="num-col">${String(q.id).padStart(3, '0')}</td>
+            <td>${meta.areaName}</td>
+            <td>${meta.dimension}</td>
+            <td>${q.text}</td>
+            <td class="num-col"><strong>${val}</strong> · ${SCALE_SHORT[val]}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderCharts(sorted) {
+      if (typeof Chart === 'undefined') return;
+
+      const whiteBgPlugin = {
+        id: 'whiteBg',
+        beforeDraw(chart) {
+          const { ctx, width, height } = chart;
+          ctx.save();
+          ctx.fillStyle = cssToken('--background');
+          ctx.fillRect(0, 0, width, height);
+          ctx.restore();
+        }
+      };
+
+      const ctx1 = document.getElementById('chart-interest');
+      const ctx2 = document.getElementById('chart-comparison');
+      if (!ctx1 || !ctx2) return;
+
+      if (chartInterestInstance) {
+        chartInterestInstance.destroy();
+        chartInterestInstance = null;
+      }
+      if (chartComparisonInstance) {
+        chartComparisonInstance.destroy();
+        chartComparisonInstance = null;
+      }
+
+      const labels = sorted.map(i => i.shortName);
+      const interestVals = sorted.map(i => i.interest);
+      const barColors = sorted.map(i => cssToken(i.colorVar));
+      const primaryColor = cssToken('--primary');
+      const secondaryColor = cssToken('--secondary');
+      const gridColor = cssToken('--outline-variant');
+      const textColor = cssToken('--on-surface-variant');
+      const darkText = cssToken('--on-surface');
+
+      chartInterestInstance = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: `Interés (20–100 pts)`,
+            data: interestVals,
+            backgroundColor: barColors,
+            borderRadius: 0,
+            barThickness: 28
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => ` Interés: ${ctx.parsed.x} / 100 pts`
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 100,
+              grid: { color: gridColor },
+              ticks: { color: textColor, font: { family: 'IBM Plex Mono', size: 11 } },
+              title: { display: true, text: `Puntuación de interés (rango válido 20–100)`, color: textColor, font: { size: 11 } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: darkText, font: { family: 'IBM Plex Sans', size: 12, weight: '600' } }
+            }
+          }
+        },
+        plugins: [whiteBgPlugin]
+      });
+
+      const canonical = ['HS', 'FM', 'QB', 'CO'].map(c => sorted.find(s => s.code === c));
+      chartComparisonInstance = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: canonical.map(i => i.shortName),
+          datasets: [
+            {
+              label: `Interés (% de escala 20–100)`,
+              data: canonical.map(i => i.interestPct),
+              backgroundColor: primaryColor,
+              borderRadius: 0
+            },
+            {
+              label: `Capacidad autopercibida (% de escala 5–25)`,
+              data: canonical.map(i => i.capacityPct),
+              backgroundColor: secondaryColor,
+              borderRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'start',
+              labels: {
+                boxWidth: 12,
+                boxHeight: 12,
+                color: darkText,
+                font: { family: 'IBM Plex Sans', size: 11 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const item = canonical[ctx.dataIndex];
+                  if (ctx.datasetIndex === 0) {
+                    return ` Interés: ${item.interest}/100 (${item.interestPct}%)`;
+                  }
+                  return ` Capacidad autopercibida: ${item.capacity}/25 (${item.capacityPct}%)`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              min: 0,
+              max: 100,
+              grid: { color: gridColor },
+              ticks: {
+                color: textColor,
+                callback: v => `${v}%`,
+                font: { family: 'IBM Plex Mono', size: 11 }
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: darkText, font: { family: 'IBM Plex Sans', size: 11, weight: '600' } }
+            }
+          }
+        },
+        plugins: [whiteBgPlugin]
+      });
+    }
+
+    // =========================================================================
+    // 6. GENERADOR NATIVO DE PDF EN JAVASCRIPT PURO (MULTIPÁGINA + GRÁFICAS JPEG)
+    // =========================================================================
+    const WINANSI_SPECIAL = {
+      0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85,
+      0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A,
+      0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92,
+      0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97,
+      0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C,
+      0x017E: 0x9E, 0x0178: 0x9F
+    };
+
+    function encodePdfStringBytes(str) {
+      const out = [];
+      for (let i = 0; i < str.length; i++) {
+        const cp = str.charCodeAt(i);
+        let b = 63; // '?'
+        if (cp >= 0x20 && cp <= 0x7E) {
+          b = cp;
+        } else if (cp >= 0xA0 && cp <= 0xFF) {
+          b = cp;
+        } else if (WINANSI_SPECIAL[cp] !== undefined) {
+          b = WINANSI_SPECIAL[cp];
+        }
+        if (b === 40 || b === 41 || b === 92) { // (, ), \
+          out.push(92);
+        }
+        out.push(b);
+      }
+      return new Uint8Array(out);
+    }
+
+    function asciiBytes(str) {
+      const arr = new Uint8Array(str.length);
+      for (let i = 0; i < str.length; i++) {
+        arr[i] = str.charCodeAt(i) & 0xFF;
+      }
+      return arr;
+    }
+
+    function concatByteArrays(chunks) {
+      let total = 0;
+      for (const c of chunks) total += c.length;
+      const merged = new Uint8Array(total);
+      let offset = 0;
+      for (const c of chunks) {
+        merged.set(c, offset);
+        offset += c.length;
+      }
+      return merged;
+    }
+
+    function estimateTextWidthPt(text, fontSize, isBold) {
+      const avgFactor = isBold ? 0.54 : 0.50;
+      let width = 0;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if ('ilíìîïjtfr.,:;!| '.includes(ch)) width += fontSize * 0.30;
+        else if ('mwMWÁÉÍÓÚÑ@#%&'.includes(ch)) width += fontSize * 0.72;
+        else if (ch >= 'A' && ch <= 'Z') width += fontSize * 0.62;
+        else width += fontSize * avgFactor;
+      }
+      return width;
+    }
+
+    function wrapPdfText(text, maxWidthPt, fontSize, isBold) {
+      const words = String(text || '').split(/\s+/).filter(Boolean);
+      const lines = [];
+      let current = '';
+      for (const word of words) {
+        const test = current ? `${current} ${word}` : word;
+        if (estimateTextWidthPt(test, fontSize, isBold) <= maxWidthPt) {
+          current = test;
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      }
+      if (current) lines.push(current);
+      return lines.length > 0 ? lines : [''];
+    }
+
+    function dataUrlToJpegBytes(dataUrl) {
+      const parts = dataUrl.split(',');
+      if (parts.length < 2) return null;
+      const bin = atob(parts[1]);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    class SimplePdfBuilder {
+      constructor() {
+        this.pageWidth = 612;
+        this.pageHeight = 792;
+        this.margin = 42;
+        this.contentWidth = this.pageWidth - this.margin * 2;
+        this.pages = []; // array of chunk arrays
+        this.images = []; // { name, bytes, width, height }
+        this.currentPageChunks = null;
+      }
+
+      newPage() {
+        this.currentPageChunks = [];
+        this.pages.push(this.currentPageChunks);
+      }
+
+      pushCmd(str) {
+        this.currentPageChunks.push(asciiBytes(str + '\n'));
+      }
+
+      drawRect(x, yBottom, w, h, fillRgb, strokeRgb, lineWidth = 0.6) {
+        let cmd = 'q\n';
+        if (fillRgb) cmd += `${fillRgb[0]} ${fillRgb[1]} ${fillRgb[2]} rg\n`;
+        if (strokeRgb) cmd += `${strokeRgb[0]} ${strokeRgb[1]} ${strokeRgb[2]} RG\n${lineWidth} w\n`;
+        cmd += `${x.toFixed(2)} ${yBottom.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re `;
+        if (fillRgb && strokeRgb) cmd += 'B\n';
+        else if (fillRgb) cmd += 'f\n';
+        else cmd += 'S\n';
+        cmd += 'Q\n';
+        this.pushCmd(cmd);
+      }
+
+      drawLine(x1, y1, x2, y2, rgb = [0.85, 0.85, 0.85], lineWidth = 0.6) {
+        this.pushCmd(
+          `q\n${rgb[0]} ${rgb[1]} ${rgb[2]} RG\n${lineWidth} w\n${x1.toFixed(2)} ${y1.toFixed(2)} m ${x2.toFixed(2)} ${y2.toFixed(2)} l S\nQ`
+        );
+      }
+
+      drawText(text, x, yBaseline, fontSize = 10, isBold = false, rgb = [0.09, 0.09, 0.09]) {
+        const fontName = isBold ? '/F2' : '/F1';
+        this.currentPageChunks.push(asciiBytes(`BT\n${fontName} ${fontSize} Tf\n${rgb[0]} ${rgb[1]} ${rgb[2]} rg\n1 0 0 1 ${x.toFixed(2)} ${yBaseline.toFixed(2)} Tm\n(`));
+        this.currentPageChunks.push(encodePdfStringBytes(String(text || '')));
+        this.currentPageChunks.push(asciiBytes(`) Tj\nET\n`));
+      }
+
+      addJpegImage(canvasEl) {
+        if (!canvasEl) return null;
+        const dataUrl = canvasEl.toDataURL('image/jpeg', 0.92);
+        const bytes = dataUrlToJpegBytes(dataUrl);
+        if (!bytes) return null;
+        const name = `/Im${this.images.length + 1}`;
+        this.images.push({
+          name,
+          bytes,
+          width: canvasEl.width,
+          height: canvasEl.height
+        });
+        return this.images[this.images.length - 1];
+      }
+
+      drawImage(imgObj, x, yBottom, w, h) {
+        if (!imgObj) return;
+        this.pushCmd(`q\n${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${yBottom.toFixed(2)} cm\n${imgObj.name} Do\nQ`);
+      }
+
+      buildPdfBytes() {
+        // Objects:
+        // 1: Catalog
+        // 2: Pages
+        // 3: Font F1 (Helvetica)
+        // 4: Font F2 (Helvetica-Bold)
+        // 5..5+images.length-1: Image XObjects
+        // Next: pairs of Page + Content Stream
+        const objs = [];
+        const addObj = (bodyBytesOrStr) => {
+          const id = objs.length + 1;
+          const body = typeof bodyBytesOrStr === 'string' ? asciiBytes(bodyBytesOrStr) : bodyBytesOrStr;
+          objs.push({ id, body });
+          return id;
+        };
+
+        addObj(''); // placeholder 1 Catalog
+        addObj(''); // placeholder 2 Pages
+        const f1Id = addObj(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>`);
+        const f2Id = addObj(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>`);
+
+        const imageEntries = [];
+        for (const img of this.images) {
+          const header = asciiBytes(
+            `<< /Type /XObject /Subtype /Image /Width ${img.width} /Height ${img.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.bytes.length} >>\nstream\n`
+          );
+          const footer = asciiBytes(`\nendstream`);
+          const imgId = addObj(concatByteArrays([header, img.bytes, footer]));
+          imageEntries.push(`${img.name} ${imgId} 0 R`);
+        }
+
+        const xObjectDict = imageEntries.length > 0 ? `/XObject << ${imageEntries.join(' ')} >>` : '';
+        const resourcesStr = `<< /Font << /F1 ${f1Id} 0 R /F2 ${f2Id} 0 R >> ${xObjectDict} >>`;
+
+        const pageIds = [];
+        for (let p = 0; p < this.pages.length; p++) {
+          const contentBytes = concatByteArrays(this.pages[p]);
+          const streamHeader = asciiBytes(`<< /Length ${contentBytes.length} >>\nstream\n`);
+          const streamFooter = asciiBytes(`\nendstream`);
+          const contentId = addObj(concatByteArrays([streamHeader, contentBytes, streamFooter]));
+          const pageId = addObj(
+            `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${this.pageWidth} ${this.pageHeight}] /Resources ${resourcesStr} /Contents ${contentId} 0 R >>`
+          );
+          pageIds.push(pageId);
+        }
+
+        objs[0].body = asciiBytes(`<< /Type /Catalog /Pages 2 0 R >>`);
+        objs[1].body = asciiBytes(`<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`);
+
+        const chunks = [asciiBytes(`%PDF-1.4\n%\xE2\xE3\xCF\xD3\n`)];
+        const offsets = [0];
+        let currentOffset = chunks[0].length;
+
+        for (const obj of objs) {
+          offsets.push(currentOffset);
+          const head = asciiBytes(`${obj.id} 0 obj\n`);
+          const tail = asciiBytes(`\nendobj\n`);
+          const full = concatByteArrays([head, obj.body, tail]);
+          chunks.push(full);
+          currentOffset += full.length;
+        }
+
+        const xrefStart = currentOffset;
+        let xref = `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+        for (let i = 1; i <= objs.length; i++) {
+          xref += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+        }
+        xref += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+        chunks.push(asciiBytes(xref));
+
+        return concatByteArrays(chunks);
+      }
+    }
+
+    function downloadOfficialPDF() {
+      if (!isEverythingComplete()) {
+        goToView(6);
+        return;
+      }
+
+      const btn = document.getElementById('btn-download-pdf');
+      const feedback = document.getElementById('pdf-feedback');
+      const fbTitle = document.getElementById('pdf-feedback-title');
+      const fbBody = document.getElementById('pdf-feedback-body');
+
+      try {
+        if (btn) btn.disabled = true;
+
+        const ROYAL = [0.102, 0.278, 0.722];      // #1a47b8
+        const BLUE = [0.059, 0.384, 0.996];       // #0f62fe
+        const INK = [0.086, 0.086, 0.086];        // #161616
+        const GRAY_TEXT = [0.322, 0.322, 0.322];  // #525252
+        const GRAY_FILL = [0.957, 0.957, 0.957];  // #f4f4f4
+        const BLUE_SOFT = [0.859, 0.906, 1.0];    // #dbe7ff
+        const WHITE = [1, 1, 1];
+        const RULE = [0.878, 0.878, 0.878];
+
+        const pdf = new SimplePdfBuilder();
+        const { sorted, byCode } = computeScores();
+        const folio = ensureFolio();
+        const s = appState.student;
+
+        // Pre-capturar las dos gráficas como JPEG
+        const img1 = pdf.addJpegImage(document.getElementById('chart-interest'));
+        const img2 = pdf.addJpegImage(document.getElementById('chart-comparison'));
+
+        const drawFooter = (pageNum, totalPagesPlaceholderText) => {
+          pdf.drawLine(pdf.margin, 38, pdf.pageWidth - pdf.margin, 38, RULE, 0.6);
+          pdf.drawText(
+            `Brújula de Bachillerato · Folio ${folio} · Compartir con el departamento de control escolar del plantel`,
+            pdf.margin,
+            24,
+            7.5,
+            false,
+            GRAY_TEXT
+          );
+          pdf.drawText(`Página ${pageNum}`, pdf.pageWidth - pdf.margin - 42, 24, 7.5, true, ROYAL);
+        };
+
+        // ---- PÁGINA 1: PORTADA DEL REPORTE, DATOS, HOJA DE CALIFICACIÓN Y VALORACIÓN ----
+        pdf.newPage();
+        let y = pdf.pageHeight - 42;
+
+        // Banda superior azul rey
+        pdf.drawRect(pdf.margin, y - 54, pdf.contentWidth, 54, ROYAL, null);
+        pdf.drawText(`BRÚJULA DE BACHILLERATO · REPORTE VOCACIONAL FINAL`, pdf.margin + 14, y - 22, 13, true, WHITE);
+        pdf.drawText(`Instrumento de exploración vocacional (100 reactivos) · Uso educativo`, pdf.margin + 14, y - 40, 8.5, false, [0.88, 0.92, 1]);
+        y -= 68;
+
+        // Ficha del alumno
+        pdf.drawRect(pdf.margin, y - 78, pdf.contentWidth, 78, GRAY_FILL, RULE, 0.6);
+        pdf.drawRect(pdf.margin, y - 78, 3.5, 78, ROYAL, null);
+        pdf.drawText(`DATOS DEL ALUMNO(A)`, pdf.margin + 12, y - 16, 8.5, true, ROYAL);
+        pdf.drawText(`Folio: ${folio}`, pdf.pageWidth - pdf.margin - 125, y - 16, 8.5, true, GRAY_TEXT);
+
+        pdf.drawText(`Nombre: ${s.nombre.trim()}`, pdf.margin + 12, y - 33, 9.5, true, INK);
+        pdf.drawText(`Grado: ${s.grado.trim()}`, pdf.margin + 12, y - 49, 9, false, INK);
+        pdf.drawText(`Grupo: ${s.grupo.trim()}`, pdf.margin + 210, y - 49, 9, false, INK);
+        pdf.drawText(`Fecha: ${formatSpanishDate(s.fecha)}`, pdf.margin + 370, y - 49, 9, false, INK);
+        pdf.drawText(`Plantel: ${s.plantel.trim()}`, pdf.margin + 12, y - 65, 9, false, INK);
+        y -= 92;
+
+        // Aviso obligatorio Control Escolar
+        pdf.drawRect(pdf.margin, y - 34, pdf.contentWidth, 34, BLUE_SOFT, ROYAL, 0.8);
+        pdf.drawText(
+          `AVISO IMPORTANTE: Este reporte final deberá compartirse con el departamento de control escolar de cada plantel.`,
+          pdf.margin + 10,
+          y - 20,
+          8.8,
+          true,
+          ROYAL
+        );
+        y -= 48;
+
+        // Hoja de calificación
+        pdf.drawText(`HOJA DE CALIFICACIÓN (DIMENSIONES REPORTADAS POR SEPARADO)`, pdf.margin, y, 9.5, true, ROYAL);
+        y -= 10;
+
+        // Table header
+        pdf.drawRect(pdf.margin, y - 20, pdf.contentWidth, 20, [0.88, 0.90, 0.94], RULE, 0.5);
+        pdf.drawText(`Área de bachillerato`, pdf.margin + 8, y - 13, 8.2, true, INK);
+        pdf.drawText(`Interés (20–100)`, pdf.margin + 250, y - 13, 8.2, true, INK);
+        pdf.drawText(`Capacidad (5–25)`, pdf.margin + 340, y - 13, 8.2, true, INK);
+        pdf.drawText(`Puesto`, pdf.margin + 435, y - 13, 8.2, true, INK);
+        y -= 20;
+
+        const canonicalOrder = ['HS', 'FM', 'QB', 'CO'];
+        canonicalOrder.forEach((code, idx) => {
+          const item = byCode[code];
+          const bg = idx % 2 === 1 ? GRAY_FILL : WHITE;
+          pdf.drawRect(pdf.margin, y - 22, pdf.contentWidth, 22, bg, RULE, 0.4);
+          pdf.drawText(item.name, pdf.margin + 8, y - 14, 8.5, item.rank === 1, INK);
+          pdf.drawText(`${item.interest} / 100`, pdf.margin + 265, y - 14, 8.5, item.rank === 1, item.rank === 1 ? ROYAL : INK);
+          pdf.drawText(`${item.capacity} / 25`, pdf.margin + 355, y - 14, 8.5, false, INK);
+          pdf.drawText(`${item.rank}.° lugar`, pdf.margin + 435, y - 14, 8.5, item.rank === 1, item.rank === 1 ? ROYAL : INK);
+          y -= 22;
+        });
+        y -= 18;
+
+        // Valoración final
+        pdf.drawText(`VALORACIÓN SOBRE LA ELECCIÓN DE BACHILLERATO`, pdf.margin, y, 9.5, true, ROYAL);
+        y -= 14;
+
+        const paragraphs = buildValuationParagraphs(sorted);
+        for (const p of paragraphs) {
+          const lines = wrapPdfText(p, pdf.contentWidth - 8, 9, false);
+          for (const line of lines) {
+            pdf.drawText(line, pdf.margin, y, 9, false, INK);
+            y -= 13;
+          }
+          y -= 5;
+        }
+
+        // Preguntas breves
+        y -= 4;
+        pdf.drawText(`PREGUNTAS GUÍA PARA ENTREVISTA DE ORIENTACIÓN`, pdf.margin, y, 9, true, ROYAL);
+        y -= 13;
+        const prompts = [
+          `1. ¿Cuáles son las tres asignaturas o actividades que más disfrutas y por qué?`,
+          `2. ¿En qué área te gustaría participar en un proyecto real durante un mes?`,
+          `3. ¿Qué materias quisieras aprender aunque todavía no obtengas buenas calificaciones?`,
+          `4. ¿Qué esperan tu familia y tus amistades de tu decisión? ¿Coincide con lo que deseas?`,
+          `5. ¿Qué información de los planes de estudio necesitas antes de decidir?`
+        ];
+        for (const pr of prompts) {
+          pdf.drawText(pr, pdf.margin + 4, y, 8.3, false, GRAY_TEXT);
+          y -= 11.5;
+        }
+
+        drawFooter(1);
+
+        // ---- PÁGINA 2: GRÁFICAS DE RESULTADOS ----
+        pdf.newPage();
+        y = pdf.pageHeight - 42;
+        pdf.drawRect(pdf.margin, y - 34, pdf.contentWidth, 34, ROYAL, null);
+        pdf.drawText(`BRÚJULA DE BACHILLERATO · GRÁFICAS DE PERFIL VOCACIONAL`, pdf.margin + 12, y - 21, 11, true, WHITE);
+        y -= 54;
+
+        pdf.drawText(`Alumno(a): ${s.nombre.trim()}  |  Plantel: ${s.plantel.trim()}  |  Grado/Grupo: ${s.grado.trim()} ${s.grupo.trim()}`, pdf.margin, y, 8.5, false, GRAY_TEXT);
+        y -= 22;
+
+        if (img1) {
+          pdf.drawText(`1. Interés vocacional por área (escala 20 a 100 puntos)`, pdf.margin, y, 10, true, INK);
+          y -= 8;
+          const imgW = pdf.contentWidth;
+          const imgH = Math.min(245, Math.round((img1.height / img1.width) * imgW));
+          pdf.drawRect(pdf.margin, y - imgH - 8, imgW, imgH + 8, WHITE, RULE, 0.7);
+          pdf.drawImage(img1, pdf.margin + 4, y - imgH - 4, imgW - 8, imgH);
+          y -= (imgH + 28);
+        }
+
+        if (img2) {
+          pdf.drawText(`2. Comparativo: Interés vs. Capacidad autopercibida (% de escala propia)`, pdf.margin, y, 10, true, INK);
+          y -= 8;
+          const imgW = pdf.contentWidth;
+          const imgH = Math.min(245, Math.round((img2.height / img2.width) * imgW));
+          pdf.drawRect(pdf.margin, y - imgH - 8, imgW, imgH + 8, WHITE, RULE, 0.7);
+          pdf.drawImage(img2, pdf.margin + 4, y - imgH - 4, imgW - 8, imgH);
+          y -= (imgH + 22);
+        }
+
+        pdf.drawRect(pdf.margin, y - 38, pdf.contentWidth, 38, GRAY_FILL, RULE, 0.6);
+        pdf.drawText(`Nota metodológica: Versión experimental de uso educativo; no es una prueba psicométrica estandarizada.`, pdf.margin + 10, y - 15, 8.2, true, INK);
+        pdf.drawText(`Las dimensiones de interés (20–100) y capacidad autopercibida (5–25) nunca se suman en un puntaje único.`, pdf.margin + 10, y - 28, 8.2, false, GRAY_TEXT);
+
+        drawFooter(2);
+
+        // ---- PÁGINAS 3+: REGISTRO COMPLETO DE LAS 100 RESPUESTAS ----
+        let pageNum = 3;
+        const startAnswersPage = () => {
+          pdf.newPage();
+          y = pdf.pageHeight - 42;
+          pdf.drawRect(pdf.margin, y - 30, pdf.contentWidth, 30, ROYAL, null);
+          pdf.drawText(`BRÚJULA DE BACHILLERATO · REGISTRO DE LAS 100 RESPUESTAS`, pdf.margin + 12, y - 19, 10.5, true, WHITE);
+          y -= 44;
+
+          pdf.drawRect(pdf.margin, y - 18, pdf.contentWidth, 18, [0.88, 0.90, 0.94], RULE, 0.5);
+          pdf.drawText(`N.º`, pdf.margin + 6, y - 12, 7.8, true, INK);
+          pdf.drawText(`Área`, pdf.margin + 32, y - 12, 7.8, true, INK);
+          pdf.drawText(`Dimensión`, pdf.margin + 72, y - 12, 7.8, true, INK);
+          pdf.drawText(`Afirmación`, pdf.margin + 148, y - 12, 7.8, true, INK);
+          pdf.drawText(`Resp.`, pdf.margin + 485, y - 12, 7.8, true, INK);
+          y -= 18;
+        };
+
+        startAnswersPage();
+        for (let idx = 0; idx < QUESTIONS.length; idx++) {
+          const q = QUESTIONS[idx];
+          const meta = ITEM_KEY[q.id];
+          const ans = appState.answers[q.id];
+          const lines = wrapPdfText(q.text, 326, 7.6, false);
+          const rowH = Math.max(15, lines.length * 9.5 + 5);
+
+          if (y - rowH < 52) {
+            drawFooter(pageNum);
+            pageNum++;
+            startAnswersPage();
+          }
+
+          const bg = idx % 2 === 1 ? GRAY_FILL : WHITE;
+          pdf.drawRect(pdf.margin, y - rowH, pdf.contentWidth, rowH, bg, RULE, 0.35);
+          pdf.drawText(String(q.id).padStart(3, '0'), pdf.margin + 6, y - 10.5, 7.6, true, ROYAL);
+          pdf.drawText(meta.area, pdf.margin + 32, y - 10.5, 7.6, true, INK);
+          pdf.drawText(meta.dimension === `Interés` ? `Interés` : `Capacidad`, pdf.margin + 72, y - 10.5, 7.6, false, GRAY_TEXT);
+
+          let lineY = y - 10.5;
+          for (const ln of lines) {
+            pdf.drawText(ln, pdf.margin + 148, lineY, 7.6, false, INK);
+            lineY -= 9.5;
+          }
+          pdf.drawText(`${ans} (${SCALE_SHORT[ans]})`, pdf.margin + 474, y - 10.5, 7.6, true, BLUE);
+          y -= rowH;
+        }
+        drawFooter(pageNum);
+
+        const pdfBytes = pdf.buildPdfBytes();
+        const safeName = s.nombre.trim().replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]+/g, '_').replace(/^_+|_+$/g, '') || 'Alumno';
+        const filename = `Reporte_Brujula_Bachillerato_${safeName}.pdf`;
+
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+        if (feedback && fbTitle && fbBody) {
+          feedback.style.display = 'grid';
+          fbTitle.textContent = `Reporte PDF generado: ${filename}`;
+          fbBody.textContent = `Se descargó el documento con tus datos, las dos gráficas, la valoración vocacional y las 100 respuestas. Recuerda compartir este PDF con el departamento de control escolar de tu plantel.`;
+        }
+      } catch (err) {
+        if (feedback && fbTitle && fbBody) {
+          feedback.className = 'notice notice--error';
+          feedback.style.display = 'grid';
+          fbTitle.textContent = `No se pudo descargar automáticamente el archivo PDF`;
+          fbBody.textContent = `Usa el botón "Imprimir / Guardar PDF (navegador)" para generar y guardar tu reporte completo.`;
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // 7. REINICIO SEGURO SIN confirm()
+    // =========================================================================
+    function resetQuestionnaire(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Confirmar reinicio (clic de nuevo)`;
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = btn.id === 'btn-reset-home' ? `Reiniciar respuestas` : `Reiniciar cuestionario`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = btn.id === 'btn-reset-home' ? `Reiniciar respuestas` : `Reiniciar cuestionario`;
+
+      appState.answers = {};
+      appState.folio = '';
+      highlightPendingIds.clear();
+      const fb = document.getElementById('pdf-feedback');
+      if (fb) fb.style.display = 'none';
+
+      goToView(0);
+    }
+
+    // =========================================================================
+    // 8. INICIALIZACIÓN
+    // =========================================================================
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.student && typeof saved.student === 'object') {
+              appState.student = {
+                nombre: String(saved.student.nombre || ''),
+                grado: String(saved.student.grado || ''),
+                grupo: String(saved.student.grupo || ''),
+                plantel: String(saved.student.plantel || ''),
+                fecha: String(saved.student.fecha || getTodayISO())
+              };
+            }
+            if (saved.answers && typeof saved.answers === 'object') {
+              appState.answers = saved.answers;
+            }
+            if (typeof saved.folio === 'string') {
+              appState.folio = saved.folio;
+            }
+            if (typeof saved.currentView === 'number' && saved.currentView >= 0 && saved.currentView <= 6) {
+              appState.currentView = saved.currentView;
+            }
+          }
+        } catch (err) {
+          // Ignore state restore errors
+        }
+      }
+
+      // Sync student inputs
+      const fields = ['nombre', 'grado', 'grupo', 'plantel', 'fecha'];
+      fields.forEach(f => {
+        const el = document.getElementById(`student-${f}`);
+        if (el) el.value = appState.student[f] || '';
+      });
+
+      goToView(appState.currentView);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
